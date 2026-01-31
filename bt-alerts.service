@@ -1,0 +1,35 @@
+[Unit]
+Description="Blacksburg Transit Alert Monitor"
+Documentation=https://github.com/matthewamend/bt-alerts
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+
+# Command to run
+ExecStart=uv run PATH/TO/main.py \
+    --topic YOUR_TOPIC_HERE \
+    --db /var/lib/bt-alerts/bt_alerts.db \
+    --server https://ntfy.sh \
+    --interval 300
+
+Restart=on-failure
+RestartSec=30
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=bt-alerts
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+
+ReadWritePaths=/var/lib/bt-alerts
+
+KillMode=mixed
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target
